@@ -44,12 +44,16 @@ public class TelaJogadores extends JFrame {
         JButton botaoPesquisar = criarBotao("Pesquisar jogador", 480, 150);
         JButton botaoEditar = criarBotao("Editar jogador", 40, 210);
         JButton botaoRemover = criarBotao("Remover jogador", 260, 210);
+        JButton botaoEstatisticas = criarBotao(
+                "Atualizar gols/estrelas", 480, 210
+        );
 
         botaoCadastrar.addActionListener(e -> cadastrarJogador());
         botaoListar.addActionListener(e -> listarJogadores());
         botaoPesquisar.addActionListener(e -> pesquisarJogador());
         botaoEditar.addActionListener(e -> editarJogador());
         botaoRemover.addActionListener(e -> removerJogador());
+        botaoEstatisticas.addActionListener(e -> atualizarEstatisticas());
     }
 
     private JButton criarBotao(String texto, int x, int y) {
@@ -75,10 +79,8 @@ public class TelaJogadores extends JFrame {
         JTextField campoApelido = new JTextField();
         JTextField campoPosicao = new JTextField();
         JTextField campoCamisa = new JTextField();
-        JTextField campoId = new JTextField();
 
         Object[] campos = {
-                "ID:", campoId,
                 "Nome:", campoNome,
                 "Apelido:", campoApelido,
                 "Posição:", campoPosicao,
@@ -94,7 +96,6 @@ public class TelaJogadores extends JFrame {
 
             try {
 
-                int id = Integer.parseInt(campoId.getText());
                 int numeroCamisa = Integer.parseInt(campoCamisa.getText());
 
                 String nome = campoNome.getText();
@@ -107,6 +108,14 @@ public class TelaJogadores extends JFrame {
                     return;
                 }
 
+                int id = 1;
+
+                for (Jogador jogador : gerenciador.listarJogadores()) {
+                    if (jogador.getId() >= id) {
+                        id = jogador.getId() + 1;
+                    }
+                }
+
                 Jogador jogador = new Jogador(
                         nome, apelido, posicao, numeroCamisa, id
                 );
@@ -114,12 +123,12 @@ public class TelaJogadores extends JFrame {
                 gerenciador.cadastrarJogador(jogador);
 
                 JOptionPane.showMessageDialog(this,
-                        "Jogador cadastrado com sucesso!");
+                        "Jogador cadastrado com sucesso!\nID: " + id);
 
             } catch (NumberFormatException e) {
 
                 JOptionPane.showMessageDialog(this,
-                        "ID e número da camisa devem ser números!");
+                        "O número da camisa deve ser válido!");
 
             } catch (CamisaIndisponivelException e) {
 
@@ -306,6 +315,72 @@ public class TelaJogadores extends JFrame {
 
             JOptionPane.showMessageDialog(this,
                     "Digite um ID válido!");
+        }
+    }
+
+    private void atualizarEstatisticas() {
+
+        String resposta = JOptionPane.showInputDialog(
+                this, "Digite o ID do jogador:"
+        );
+
+        if (resposta == null) {
+            return;
+        }
+
+        try {
+
+            int id = Integer.parseInt(resposta);
+
+            Jogador jogador = gerenciador.pesquisarJogador(id);
+
+            if (jogador == null) {
+                JOptionPane.showMessageDialog(this,
+                        "Jogador não encontrado!");
+                return;
+            }
+
+            JTextField campoGols = new JTextField(
+                    String.valueOf(jogador.getGols())
+            );
+
+            JTextField campoEstrelas = new JTextField(
+                    String.valueOf(jogador.getEstrelas())
+            );
+
+            Object[] campos = {
+                    "Jogador: " + jogador.getNome(),
+                    "Total de gols:", campoGols,
+                    "Total de estrelas:", campoEstrelas
+            };
+
+            int opcao = JOptionPane.showConfirmDialog(
+                    this, campos, "Atualizar estatísticas",
+                    JOptionPane.OK_CANCEL_OPTION
+            );
+
+            if (opcao == JOptionPane.OK_OPTION) {
+
+                int gols = Integer.parseInt(campoGols.getText());
+                int estrelas = Integer.parseInt(campoEstrelas.getText());
+
+                if (gols < 0 || estrelas < 0) {
+                    JOptionPane.showMessageDialog(this,
+                            "Os valores não podem ser negativos!");
+                    return;
+                }
+
+                jogador.setGols(gols);
+                jogador.setEstrelas(estrelas);
+
+                JOptionPane.showMessageDialog(this,
+                        "Estatísticas atualizadas com sucesso!");
+            }
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Digite apenas números válidos!");
         }
     }
 }

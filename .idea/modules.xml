@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/DeuBola.iml" filepath="$PROJECT_DIR$/DeuBola.iml" />
+      <module fileurl="file://$PROJECT_DIR$/DeuBola-main.iml" filepath="$PROJECT_DIR$/DeuBola-main.iml" />
     </modules>
   </component>
 </project>
